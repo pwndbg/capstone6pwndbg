@@ -37,3 +37,60 @@ index 2d820132..88192862 100755
      },
      has_ext_modules=lambda: True,  # It's not a Pure Python wheel
      # to have ABI3 tagged wheel
+diff --git a/bindings/python/capstone/arm64.py b/bindings/python/capstone/arm64.py
+deleted file mode 100644
+index 6799c25e..00000000
+--- a/bindings/python/capstone/arm64.py
++++ /dev/null
+@@ -1,4 +0,0 @@
+-# Copyright © 2024 Peace-Maker <peacemakerctf@gmail.com>
+-# SPDX-License-Identifier: BSD-3
+-# Compatibility header with pre v6 API
+-from .arm64_const import *
+diff --git a/bindings/python/capstone/arm64_const.py b/bindings/python/capstone/arm64_const.py
+deleted file mode 100644
+index cbbcaa6d..00000000
+--- a/bindings/python/capstone/arm64_const.py
++++ /dev/null
+@@ -1,18 +0,0 @@
+-# Copyright © 2024 Peace-Maker <peacemakerctf@gmail.com>
+-# SPDX-License-Identifier: BSD-3
+-# Compatibility header with pre v6 API
+-import capstone
+-import capstone.aarch64_const
+-
+-setattr(capstone, "CS_ARCH_ARM64", capstone.CS_ARCH_AARCH64)
+-setattr(capstone, "__all__", getattr(capstone, "__all__") + ["CS_ARCH_ARM64"])
+-globals().update(
+-    (name.replace("AARCH64", "ARM64"), getattr(capstone.aarch64_const, name))
+-    for name in capstone.aarch64_const.__dict__
+-    if name.startswith("AARCH64")
+-)
+-globals().update(
+-    (name.replace("AArch64CC", "ARM64_CC"), getattr(capstone.aarch64_const, name))
+-    for name in capstone.aarch64_const.__dict__
+-    if name.startswith("AArch64CC")
+-)
+diff --git a/bindings/python/capstone/sysz_const.py b/bindings/python/capstone/sysz_const.py
+deleted file mode 100644
+index 3cae5c76..00000000
+--- a/bindings/python/capstone/sysz_const.py
++++ /dev/null
+@@ -1,17 +0,0 @@
+-# Copyright © 2024 Peace-Maker <peacemakerctf@gmail.com>
+-# SPDX-License-Identifier: BSD-3
+-# Compatibility header with pre v6 API
+-import capstone
+-import capstone.systemz
+-import capstone.systemz_const
+-
+-setattr(capstone, "CS_ARCH_SYSZ", capstone.CS_ARCH_SYSTEMZ)
+-setattr(capstone, "__all__", getattr(capstone, "__all__") + ["CS_ARCH_SYSZ"])
+-compatibility_constants = [
+-    (name.replace("SYSTEMZ", "SYSZ"), getattr(capstone.systemz_const, name))
+-    for name in capstone.systemz_const.__dict__
+-    if name.startswith("SYSTEMZ")
+-]
+-globals().update(compatibility_constants)
+-for name, value in compatibility_constants:
+-    setattr(capstone.systemz, name, value)

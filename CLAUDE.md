@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This repo packages Capstone 6.0.0-Alpha6 as a Python package named `capstone6pwndbg` (renamed from the upstream `capstone` to avoid conflicts), intended for use by the [pwndbg](https://github.com/pwndbg/pwndbg) debugger.
+This repo packages Capstone 6.0.0-Alpha7 as a Python package named `capstone6pwndbg` (renamed from the upstream `capstone` to avoid conflicts), intended for use by the [pwndbg](https://github.com/pwndbg/pwndbg) debugger.
 
 The actual Capstone source lives in the `capstone/` git submodule — do not modify it directly. The only root-level files that matter here are:
 - `python-rename.patch` — renames the Python package from `capstone` to `capstone6pwndbg` in the submodule's `setup.py`
@@ -29,4 +29,32 @@ This repo has no source code of its own. Its only purpose is:
 2. Apply `python-rename.patch` to rename the published package.
 3. Drive CI to build and publish wheels to PyPI.
 
-When updating the pinned Capstone version: update the submodule ref, verify the patch still applies cleanly, then push a new `v*` tag to trigger the release workflow.
+## Bumping the Capstone version
+
+1. Fetch new tags in the submodule and check out the new tag:
+   ```bash
+   cd capstone
+   git fetch --tags
+   git checkout <new-tag>   # e.g. 6.0.0-Alpha8
+   cd ..
+   ```
+
+2. Verify the patch still applies cleanly:
+   ```bash
+   git apply --check python-rename.patch
+   ```
+   If it fails, update `python-rename.patch` accordingly (regenerate the affected hunks with `git diff`).
+
+3. Stage and commit the changes in the root repo:
+   ```bash
+   git add capstone python-rename.patch
+   git commit -m "Bump capstone to <new-tag>"
+   ```
+
+4. Update the version string in `CLAUDE.md` (Overview section).
+
+5. Push a `v*` tag to trigger CI and publish to PyPI:
+   ```bash
+   git tag v<new-tag>
+   git push origin main --tags
+   ```
