@@ -7,7 +7,7 @@ index dummy..dummy2 100644
 
  # version tag. Examples: rc1, b2, post1 - or just comment out for no tag
 -PKG_TAG = alpha7
-+PKG_TAG = alpha8
++PKG_TAG = alpha9
 diff --git a/bindings/python/pyproject.toml b/bindings/python/pyproject.toml
 index 3906c861..116e7478 100644
 --- a/bindings/python/pyproject.toml
@@ -51,7 +51,15 @@ diff --git a/bindings/python/capstone/__init__.py b/bindings/python/capstone/__i
 index dummy..dummy2 100644
 --- a/bindings/python/capstone/__init__.py
 +++ b/bindings/python/capstone/__init__.py
-@@ -400,6 +400,7 @@
+@@ -105,6 +105,7 @@
+     "CS_MODE_RISCV32",
+     "CS_MODE_RISCV64",
+     "CS_MODE_RISCV_C",
++    "CS_MODE_RISCVC",
+     "CS_MODE_RISCV_FD",
+     "CS_MODE_RISCV_F",
+     "CS_MODE_RISCV_D",
+@@ -400,6 +401,7 @@
  CS_MODE_RISCV32 = 1 << 0  # RISCV32 mode
  CS_MODE_RISCV64 = 1 << 1  # RISCV64 mode
  CS_MODE_RISCV_C = 1 << 2  # RISCV compressed instructure mode
