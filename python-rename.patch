@@ -37,6 +37,18 @@ index 2d820132..88192862 100755
      },
      has_ext_modules=lambda: True,  # It's not a Pure Python wheel
      # to have ABI3 tagged wheel
+diff --git a/bindings/python/capstone/__init__.py b/bindings/python/capstone/__init__.py
+index dummy..dummy2 100644
+--- a/bindings/python/capstone/__init__.py
++++ b/bindings/python/capstone/__init__.py
+@@ -400,6 +400,7 @@
+ CS_MODE_RISCV32 = 1 << 0  # RISCV32 mode
+ CS_MODE_RISCV64 = 1 << 1  # RISCV64 mode
+ CS_MODE_RISCV_C = 1 << 2  # RISCV compressed instructure mode
++CS_MODE_RISCVC = CS_MODE_RISCV_C  # Backward compatibility alias
+ CS_MODE_RISCV_FD = 1 << 3
+ CS_MODE_RISCV_F = CS_MODE_RISCV_FD
+ CS_MODE_RISCV_D = CS_MODE_RISCV_FD
 diff --git a/bindings/python/capstone/arm64.py b/bindings/python/capstone/arm64.py
 deleted file mode 100644
 index 6799c25e..00000000
