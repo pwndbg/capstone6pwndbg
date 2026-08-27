@@ -75,8 +75,8 @@ index f5d5e5f8..3d85ff85 100755
 +# capstone6pwndbg publishes under its own PyPI version, decoupled from the
 +# upstream capstone version parsed above (which still drives the versioned
 +# library filenames below). Bump this major by one for every upstream release
-+# we package: 6.0.0-Alpha10 -> 7.0.0, 6.0.0-Alpha11 -> 8.0.0, ...
-+VERSION = '7.0.0'
++# we package: 6.0.0-Alpha10 -> 8.0.0, 6.0.0-Alpha11 -> 9.0.0, ...
++VERSION = '8.0.0'
 +
  if sys.platform == 'darwin':
      VERSIONED_LIBRARY_FILE = "libcapstone.{PKG_MAJOR}.dylib".format(**VERSION_DATA)

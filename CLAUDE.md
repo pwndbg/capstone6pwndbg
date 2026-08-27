@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This repo packages Capstone 6.0.0-Alpha10 as a Python package named `capstone6pwndbg` (renamed from the upstream `capstone` to avoid conflicts), intended for use by the [pwndbg](https://github.com/pwndbg/pwndbg) debugger. It is currently published to PyPI as **7.0.0** — see "Versioning" below.
+This repo packages Capstone 6.0.0-Alpha10 as a Python package named `capstone6pwndbg` (renamed from the upstream `capstone` to avoid conflicts), intended for use by the [pwndbg](https://github.com/pwndbg/pwndbg) debugger. It is currently published to PyPI as **8.0.0** — see "Versioning" below.
 
 The actual Capstone source lives in the `capstone/` git submodule — do not modify it directly. The only root-level files that matter here are:
 - `python-rename.patch` — renames the Python package from `capstone` to `capstone6pwndbg` in the submodule's `setup.py`
@@ -24,13 +24,24 @@ The published PyPI version is **decoupled** from the upstream Capstone version. 
 
 | capstone submodule tag | published PyPI version |
 | ---------------------- | ---------------------- |
-| `6.0.0-Alpha10`        | `7.0.0`                |
-| `6.0.0-Alpha11`        | `8.0.0`                |
-| `6.0.0-Alpha12`        | `9.0.0`                |
+| `6.0.0-Alpha10`        | `8.0.0`                |
+| `6.0.0-Alpha11`        | `9.0.0`                |
+| `6.0.0-Alpha12`        | `10.0.0`               |
 
-The version is hardcoded in `python-rename.patch` as a `VERSION = '7.0.0'` override in `bindings/python/setup.py`, placed right after the block that parses `pkgconfig.mk`.
+The version is hardcoded in `python-rename.patch` as a `VERSION = '8.0.0'` override in `bindings/python/setup.py`, placed right after the block that parses `pkgconfig.mk`.
 
-Do **not** change `PKG_MAJOR` in `pkgconfig.mk` to achieve this. `setup.py` also derives the versioned library filename from it (`libcapstone.{PKG_MAJOR}.dylib` / `libcapstone.so.{PKG_MAJOR}`), and the C library's SOVERSION comes from CMake (`PROJECT_VERSION`, defaulting to `6.0.0`), not from `pkgconfig.mk`. Bumping `PKG_MAJOR` would make the build look for `libcapstone.7.*` and fail.
+### Why the override lives in `setup.py` and not in `pkgconfig.mk`
+
+Upstream keeps two independent, unsynchronised version sources:
+
+- `pkgconfig.mk` (`PKG_MAJOR`/`PKG_MINOR`/`PKG_EXTRA`/`PKG_TAG`) — read by the `Makefile` and by `bindings/python/setup.py`
+- a hardcoded `"6.0.0"` literal in `CMakeLists.txt` (overridable with `-DPROJECT_VERSION`, which upstream's own release workflow feeds from the git tag) — drives the CMake `SOVERSION`
+
+`setup.py` builds via CMake and never passes `-DPROJECT_VERSION`, so the shared library always comes out as SOVERSION 6 (`libcapstone.so.6` / `libcapstone.6.dylib`) regardless of the submodule tag. `setup.py` then derives the filename it looks for from `PKG_MAJOR`. So bumping `PKG_MAJOR` alone desyncs the two: the build produces `.so.6` while `setup.py` looks for `.so.7`.
+
+That is fixable (add `-DPROJECT_VERSION` to `cmake_args` in the patch), but pointless: `setup.py` copies the versioned library into the wheel under the *unversioned* name `libcapstone.so` / `libcapstone.dylib`, which is what ctypes loads — the versioned name is a throwaway build artifact. And a bumped SOVERSION would contradict `CS_API_MAJOR 6` in `capstone.h`, which is what `cs_version()` reports.
+
+Hence: touch only `VERSION` in `setup.py`, leave the whole C layer alone. `PKG_TAG` is likewise left at whatever upstream ships — after the override it has no remaining consumer.
 
 ## CI / Release
 
@@ -65,7 +76,7 @@ This repo has no source code of its own. Its only purpose is:
    git commit -m "Bump capstone to <new-tag>"
    ```
 
-4. Bump the `VERSION = '<major>.0.0'` override in `python-rename.patch` by one major (see "Versioning").
+4. Bump the `VERSION = '<major>.0.0'` override in `python-rename.patch` by one major (see "Versioning"). CI fails the release if this does not match the pushed tag.
 
 5. Update the version strings in `CLAUDE.md` (Overview + Versioning table).
 
