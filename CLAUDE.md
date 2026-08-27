@@ -15,8 +15,21 @@ The actual Capstone source lives in the `capstone/` git submodule — do not mod
 ```bash
 git submodule update --init --recursive
 cd ./capstone && git apply ../python-rename.patch && cd ..
+rm -rf capstone/bindings/python/src            # see note below
 uv build --out-dir dist ./capstone/bindings/python
 ```
+
+Requires `cmake` on PATH. On a Nix machine: prefix with `nix shell nixpkgs#cmake nixpkgs#gnumake --command`.
+
+The `rm -rf src` is not optional on a second run. Upstream's `setup.py` sets
+`BUILD_DIR = SRC_DIR if os.path.exists(SRC_DIR) else '../..'`, and its `copy_sources()`
+starts with `shutil.rmtree("src/")` — so once a previous build has created `src/`, the next
+sdist build deletes its own source directory and dies with
+`No such file or directory: .../bindings/python/src/arch`. CI is unaffected (fresh checkouts).
+
+Note that `capstone6pwndbg.__version__` reports the *Capstone* version (`6.0.0`, derived from
+`CS_VERSION_*` in `__init__.py`), not the published package version (`8.0.0`, visible via
+`importlib.metadata.version`). This is intended — see "Versioning".
 
 ## Versioning
 
