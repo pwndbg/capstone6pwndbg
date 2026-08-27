@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This repo packages Capstone 6.0.0-Alpha7 as a Python package named `capstone6pwndbg` (renamed from the upstream `capstone` to avoid conflicts), intended for use by the [pwndbg](https://github.com/pwndbg/pwndbg) debugger.
+This repo packages Capstone 6.0.0-Alpha10 as a Python package named `capstone6pwndbg` (renamed from the upstream `capstone` to avoid conflicts), intended for use by the [pwndbg](https://github.com/pwndbg/pwndbg) debugger.
 
 The actual Capstone source lives in the `capstone/` git submodule — do not modify it directly. The only root-level files that matter here are:
 - `python-rename.patch` — renames the Python package from `capstone` to `capstone6pwndbg` in the submodule's `setup.py`
@@ -35,7 +35,7 @@ This repo has no source code of its own. Its only purpose is:
    ```bash
    cd capstone
    git fetch --tags
-   git checkout <new-tag>   # e.g. 6.0.0-Alpha8
+   git checkout <new-tag>   # e.g. 6.0.0-Alpha11
    cd ..
    ```
 
