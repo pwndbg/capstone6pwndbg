@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This repo packages Capstone 6.0.0-Alpha10 as a Python package named `capstone6pwndbg` (renamed from the upstream `capstone` to avoid conflicts), intended for use by the [pwndbg](https://github.com/pwndbg/pwndbg) debugger.
+This repo packages Capstone 6.0.0-Alpha10 as a Python package named `capstone6pwndbg` (renamed from the upstream `capstone` to avoid conflicts), intended for use by the [pwndbg](https://github.com/pwndbg/pwndbg) debugger. It is currently published to PyPI as **7.0.0** — see "Versioning" below.
 
 The actual Capstone source lives in the `capstone/` git submodule — do not modify it directly. The only root-level files that matter here are:
 - `python-rename.patch` — renames the Python package from `capstone` to `capstone6pwndbg` in the submodule's `setup.py`
@@ -17,6 +17,20 @@ git submodule update --init --recursive
 cd ./capstone && git apply ../python-rename.patch && cd ..
 uv build --out-dir dist ./capstone/bindings/python
 ```
+
+## Versioning
+
+The published PyPI version is **decoupled** from the upstream Capstone version. Upstream only ships pre-releases (`6.0.0-AlphaN`), which pip treats as pre-releases and skips by default, so we publish plain stable majors instead — one new major per upstream release we package:
+
+| capstone submodule tag | published PyPI version |
+| ---------------------- | ---------------------- |
+| `6.0.0-Alpha10`        | `7.0.0`                |
+| `6.0.0-Alpha11`        | `8.0.0`                |
+| `6.0.0-Alpha12`        | `9.0.0`                |
+
+The version is hardcoded in `python-rename.patch` as a `VERSION = '7.0.0'` override in `bindings/python/setup.py`, placed right after the block that parses `pkgconfig.mk`.
+
+Do **not** change `PKG_MAJOR` in `pkgconfig.mk` to achieve this. `setup.py` also derives the versioned library filename from it (`libcapstone.{PKG_MAJOR}.dylib` / `libcapstone.so.{PKG_MAJOR}`), and the C library's SOVERSION comes from CMake (`PROJECT_VERSION`, defaulting to `6.0.0`), not from `pkgconfig.mk`. Bumping `PKG_MAJOR` would make the build look for `libcapstone.7.*` and fail.
 
 ## CI / Release
 
@@ -51,10 +65,13 @@ This repo has no source code of its own. Its only purpose is:
    git commit -m "Bump capstone to <new-tag>"
    ```
 
-4. Update the version string in `CLAUDE.md` (Overview section).
+4. Bump the `VERSION = '<major>.0.0'` override in `python-rename.patch` by one major (see "Versioning").
 
-5. Push a `v*` tag to trigger CI and publish to PyPI:
+5. Update the version strings in `CLAUDE.md` (Overview + Versioning table).
+
+6. Push a `v*` tag matching the **published** version (not the upstream tag) to trigger CI and publish to PyPI:
    ```bash
-   git tag v<new-tag>
+   git tag v<published-version>   # e.g. v8.0.0
    git push origin main --tags
    ```
+   The tag is only a CI trigger — the actual published version comes from the patch, not the tag.
